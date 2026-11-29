@@ -29,8 +29,8 @@ Los documentos de `docs/` resumen el enunciado de la asignatura y la propuesta d
 
 ## Preparacion y despliegue
 
-1. Publica este contenido en GitHub y copia la URL clonable del repositorio.
-2. Edita `argocd/app-microservicios.yaml`: sustituye `https://github.com/usuario/repositorio.git` por la URL real. Si la rama no es `main`, actualiza también `targetRevision`.
+1. Publica el contenido en `https://github.com/jcilleror/aos-argoCD`. La aplicacion ya apunta a ese repositorio y a la rama `main`.
+2. Si usas un fork, cambias el nombre del repositorio o despliegas desde otra rama, actualiza `repoURL` o `targetRevision` en `argocd/app-microservicios.yaml`.
 3. Si el repositorio es privado, configura sus credenciales en Argo CD. No guardes tokens ni contraseñas en este repositorio.
 4. Aplica la definicion de la aplicacion:
 
@@ -45,7 +45,7 @@ Los documentos de `docs/` resumen el enunciado de la asignatura y la propuesta d
    kubectl get pods,services -n microservicios-aos
    ```
 
-La aplicacion tiene sincronizacion automatica, `selfHeal` y `prune` activados. El namespace y los servicios se crean desde Git.
+La aplicacion tiene sincronizacion automatica, `selfHeal` y `prune` activados. `CreateNamespace=true` permite a Argo CD crear `microservicios-aos` si aun no existe; `manifests/namespace.yaml` declara el mismo namespace para que tambien quede gestionado desde Git.
 
 ## Pruebas de la demostracion
 
