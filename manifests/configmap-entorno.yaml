@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: entorno-microservicios
+  namespace: microservicios-aos
+  labels:
+    app.kubernetes.io/part-of: aos-argocd
+data:
+  ENTORNO: desarrollo
+  CATALOGO_MENSAJE: Servicio de catalogo disponible
+  PEDIDOS_MENSAJE: Servicio de pedidos disponible
