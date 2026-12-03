@@ -10,7 +10,10 @@ Proyecto de Arquitecturas Orientadas a Servicios (AOS) 2026-2027. Este repositor
 ├── argocd/
 │   └── app-microservicios.yaml
 ├── docs/
-│   ├── enunciado.md
+│   ├── guia_ejercicios_clase.md
+│   ├── guia_instalacion_argoCD.md
+│   ├── img/
+│   │   └── ejercicios/
 │   └── objetivos-alcance.md
 └── manifests/
     ├── namespace.yaml
@@ -19,7 +22,7 @@ Proyecto de Arquitecturas Orientadas a Servicios (AOS) 2026-2027. Este repositor
     └── configmap-entorno.yaml
 ```
 
-Los documentos de `docs/` resumen el enunciado de la asignatura y la propuesta de objetivos y alcance. Los manifiestos de `manifests/` declaran los recursos de Kubernetes; Argo CD observa esa carpeta mediante la aplicacion de `argocd/`.
+Los documentos de `docs/` recogen la propuesta de objetivos y alcance, la guía de instalación del entorno y la guía paso a paso de los ejercicios prácticos en clase. Los manifiestos de `manifests/` declaran los recursos de Kubernetes; Argo CD observa esa carpeta mediante la aplicacion de `argocd/`.
 
 ## Requisitos
 
@@ -87,6 +90,7 @@ Los dos servicios son endpoints HTTP de ejemplo para probar el ciclo GitOps, no 
 
 ## Documentacion del proyecto
 
-- [Enunciado de la asignatura](docs/enunciado.md)
 - [Objetivos, alcance y organizacion](docs/objetivos-alcance.md)
+- [Guia de instalacion de Argo CD y Kubernetes](docs/guia_instalacion_argoCD.md)
+- [Guia de ejercicios practicos en clase](docs/guia_ejercicios_clase.md)
 - [Documentacion oficial de Argo CD](https://argo-cd.readthedocs.io/)
