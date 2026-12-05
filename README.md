@@ -12,6 +12,7 @@ Proyecto de Arquitecturas Orientadas a Servicios (AOS) 2026-2027. Este repositor
 ├── docs/
 │   ├── guia_ejercicios_clase.md
 │   ├── guia_instalacion_argoCD.md
+│   ├── Presentacion_ArgoCD_AOS.pdf 
 │   ├── img/
 │   │   └── ejercicios/
 │   └── objetivos-alcance.md
