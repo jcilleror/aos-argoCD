@@ -317,19 +317,50 @@ Como Argo CD lee los manifiestos directamente desde GitHub, cada participante de
 
 ## 8. Ejercicio 5: Historial de versiones y `Rollback`
 
-> **Sección pendiente de completar (Justo):** sustituir este bloque con los pasos definitivos y sus capturas en `docs/img/ejercicios/`.
-
 **Objetivo:** revisar el historial de despliegues sincronizados en Argo CD tras varios commits consecutivos y restaurar una revisión anterior.
 
-### Esquema de pasos previsto
-1. Comprobar que existen al menos dos revisiones recientes en la aplicación `microservicios-aos` (por ejemplo, los cambios de los ejercicios anteriores).
-2. **Importante (detalle de Argo CD):** Argo CD no permite ejecutar *Rollback* desde la interfaz web mientras `Auto-Sync` está activado (ya que volvería a sincronizar inmediatamente con `HEAD`).
-   - En la UI de Argo CD → **App Details** → **Sync Policy** → pulsar **Disable Auto-Sync**.
-   - Pulsar **History and Rollback**, elegir la revisión anterior y confirmar **Rollback**.
-   - Observar cómo la aplicación vuelve al estado previo (quedando `OutOfSync` respecto al último commit de Git).
-3. Explicar la alternativa GitOps pura para producción: mantener `Auto-Sync` activado y deshacer cambios en Git mediante `git revert <commit>` + `git push`, conservando así el historial auditable.
-4. Volver a activar **Auto-Sync** si se continúa trabajando con el clúster.
+### Pasos
 
+1. Abre `manifests/configmap-entorno.yaml` y modifica el valor de `ENTORNO` a `V1-ROLLBACK`:
+   ```yaml
+   data:
+     ENTORNO: V1-ROLLBACK
+   ```
+   Guarda el archivo y sube este primer cambio ejecutando:
+   ```bash
+   git add manifests/configmap-entorno.yaml
+   git commit -m "test: cambio v1 rollback"
+   git push
+   ```
+
+2. Vuelve a abrir `manifests/configmap-entorno.yaml`, cambia el valor de `ENTORNO` a `V2-ROLLBACK`, guarda el archivo y sube este segundo cambio ejecutando:
+   ```bash
+   git add manifests/configmap-entorno.yaml
+   git commit -m "test: cambio v2 rollback"
+   git push
+   ```
+
+3. Entra en la aplicación `microservicios-aos` en Argo CD (`https://localhost:8443`), pulsa **Refresh** si es necesario y haz clic en **History and Rollback** para ver las revisiones desplegadas en el historial:
+
+   ![Historial de despliegues y revisiones en Argo CD](img/ejercicios/ej4_01_historial.png)
+
+4. Si haces clic sobre el enlace de una de las revisiones del historial, se abrirá en GitHub el detalle del commit correspondiente con los cambios realizados en el archivo:
+
+   ![Detalle del commit en GitHub correspondiente a la revisión](img/ejercicios/ej4_02_commit_github.png)
+
+5. Regresa a la pestaña de Argo CD, entra en **History and Rollback**, localiza la revisión a la que quieres volver, haz clic en su menú de tres puntos (`⋮`) y selecciona **Rollback** (confirmando la desactivación temporal de la sincronización automática cuando Argo CD lo pida):
+
+   ![Menú de tres puntos con la opción Rollback en la revisión seleccionada](img/ejercicios/ej4_03_menu_rollback.png)
+
+6. Comprueba en la vista principal de la aplicación que el estado pasa a `OutOfSync` respecto al último commit del repositorio y que `Auto sync is not enabled` tras aplicar el `Rollback`:
+
+   ![Estado de la aplicación tras hacer Rollback en Argo CD](img/ejercicios/ej4_04_estado_rollback.png)
+
+7. Haz clic en **Details** y, dentro del apartado **Sync Policy**, comprueba que **Prune Resources** y **Self Heal** están activados pero **Enable Auto-Sync** está desmarcado; marca **Enable Auto-Sync** para reactivar la sincronización automática:
+
+   ![Apartado Sync Policy en Details para activar Enable Auto-Sync](img/ejercicios/ej4_05_sync_policy.png)
+
+**Qué hemos comprobado:** podemos revisar el historial de despliegues en Argo CD, ejecutar un `Rollback` a una revisión anterior y reactivar **Enable Auto-Sync** en **Details** -> **Sync Policy** para que la aplicación vuelva a sincronizarse automáticamente con el repositorio.
 ---
 
 ## 9. Limpieza del entorno al terminar la clase (opcional)
