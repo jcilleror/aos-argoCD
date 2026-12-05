@@ -300,18 +300,41 @@ Como Argo CD lee los manifiestos directamente desde GitHub, cada participante de
 
 ## 7. Ejercicio 4: Cambio de configuración sin tocar la imagen (`ConfigMap`)
 
-> **Sección pendiente de completar (Justo):** sustituir este bloque con los pasos definitivos y sus capturas en `docs/img/ejercicios/`.
-
 **Objetivo:** modificar un parámetro de configuración en `manifests/configmap-entorno.yaml` (`CATALOGO_MENSAJE` o `ENTORNO`) sin cambiar la imagen del contenedor y comprobar que `ms-catalogo` refleja el nuevo texto mediante `port-forward`.
 
-### Esquema de pasos previsto
-1. Editar `manifests/configmap-entorno.yaml` cambiando `CATALOGO_MENSAJE` o `ENTORNO`.
-2. Hacer `git add`, `git commit` y `git push origin main`, y pulsar **Refresh** en la UI de Argo CD.
-3. **Importante (detalle de Kubernetes):** dado que `ms-catalogo` lee el `ConfigMap` como variables de entorno (`envFrom`), actualizar el `ConfigMap` no reinicia automáticamente el Pod en ejecución. Para que cargue los nuevos valores hay que reiniciar el `Deployment` (desde la UI de Argo CD → menú del Deployment `ms-catalogo` → **Restart**, o desde terminal):
+1. Abre `manifests/configmap-entorno.yaml` y modifica el valor de `CATALOGO_MENSAJE` (o `ENTORNO`) con el texto nuevo, sin modificar la imagen del contenedor en el manifiesto del `Deployment`:
+   ```yaml
+   data:
+     CATALOGO_MENSAJE: Catalogo actualizado via GitOps sin tocar imagen
+   ```
+
+   ![Edición de CATALOGO_MENSAJE en manifests/configmap-entorno.yaml](img/ejercicios/ej4_img1.png)
+
+2. Guarda el archivo, haz `commit` y sube el cambio al repositorio remoto ejecutando:
+   ```bash
+   git add manifests/configmap-entorno.yaml
+   git commit -m "feat(config): actualizar mensaje de catalogo en ConfigMap"
+   git push
+   ```
+
+3. Entra en la interfaz web de Argo CD (`https://localhost:8443` -> `microservicios-aos`), pulsa **Refresh** y comprueba que la aplicación sincroniza el nuevo commit y queda en **Synced** y **Healthy**:
+
+   ![Aplicación sincronizada y saludable en Argo CD tras actualizar el ConfigMap](img/ejercicios/ej4_img2.png)
+
+4. Dado que los Pods cargan las variables de entorno del `ConfigMap` al arrancar, reinicia el `Deployment` de `ms-catalogo` para que los nuevos Pods tomen el valor actualizado:
    ```bash
    kubectl rollout restart deployment/ms-catalogo -n microservicios-aos
+   kubectl rollout status deployment/ms-catalogo -n microservicios-aos
    ```
-4. Ejecutar `kubectl port-forward -n microservicios-aos service/ms-catalogo 8081:80` y comprobar en `http://localhost:8081/` que aparece el mensaje actualizado.
+
+5. Abre un `port-forward` hacia el servicio `ms-catalogo` y comprueba en el navegador (`http://127.0.0.1:8081/` o `http://localhost:8081/`) que el microservicio devuelve el nuevo mensaje:
+   ```bash
+   kubectl port-forward -n microservicios-aos service/ms-catalogo 8081:80
+   ```
+
+   ![Respuesta del microservicio en el navegador reflejando el nuevo mensaje del ConfigMap](img/ejercicios/ej4_img3.png)
+
+**Qué hemos comprobado:** es posible actualizar de forma declarativa la configuración de un microservicio vía `ConfigMap` y GitOps sin reconstruir ni cambiar la imagen del contenedor.
 
 ---
 
@@ -342,25 +365,26 @@ Como Argo CD lee los manifiestos directamente desde GitHub, cada participante de
 
 3. Entra en la aplicación `microservicios-aos` en Argo CD (`https://localhost:8443`), pulsa **Refresh** si es necesario y haz clic en **History and Rollback** para ver las revisiones desplegadas en el historial:
 
-   ![Historial de despliegues y revisiones en Argo CD](img/ejercicios/ej4_01_historial.png)
+   ![Historial de despliegues y revisiones en Argo CD](img/ejercicios/ej5_img1.png)
 
 4. Si haces clic sobre el enlace de una de las revisiones del historial, se abrirá en GitHub el detalle del commit correspondiente con los cambios realizados en el archivo:
 
-   ![Detalle del commit en GitHub correspondiente a la revisión](img/ejercicios/ej4_02_commit_github.png)
+   ![Detalle del commit en GitHub correspondiente a la revisión](img/ejercicios/ej5_img2.png)
 
 5. Regresa a la pestaña de Argo CD, entra en **History and Rollback**, localiza la revisión a la que quieres volver, haz clic en su menú de tres puntos (`⋮`) y selecciona **Rollback** (confirmando la desactivación temporal de la sincronización automática cuando Argo CD lo pida):
 
-   ![Menú de tres puntos con la opción Rollback en la revisión seleccionada](img/ejercicios/ej4_03_menu_rollback.png)
+   ![Menú de tres puntos con la opción Rollback en la revisión seleccionada](img/ejercicios/ej5_img3.png)
 
 6. Comprueba en la vista principal de la aplicación que el estado pasa a `OutOfSync` respecto al último commit del repositorio y que `Auto sync is not enabled` tras aplicar el `Rollback`:
 
-   ![Estado de la aplicación tras hacer Rollback en Argo CD](img/ejercicios/ej4_04_estado_rollback.png)
+   ![Estado de la aplicación tras hacer Rollback en Argo CD](img/ejercicios/ej5_img4.png)
 
 7. Haz clic en **Details** y, dentro del apartado **Sync Policy**, comprueba que **Prune Resources** y **Self Heal** están activados pero **Enable Auto-Sync** está desmarcado; marca **Enable Auto-Sync** para reactivar la sincronización automática:
 
-   ![Apartado Sync Policy en Details para activar Enable Auto-Sync](img/ejercicios/ej4_05_sync_policy.png)
+   ![Apartado Sync Policy en Details para activar Enable Auto-Sync](img/ejercicios/ej5_img5.png)
 
 **Qué hemos comprobado:** podemos revisar el historial de despliegues en Argo CD, ejecutar un `Rollback` a una revisión anterior y reactivar **Enable Auto-Sync** en **Details** -> **Sync Policy** para que la aplicación vuelva a sincronizarse automáticamente con el repositorio.
+
 ---
 
 ## 9. Limpieza del entorno al terminar la clase (opcional)
