@@ -1,6 +1,6 @@
 # Guía de Instalación: Argo CD y Kubernetes sobre Contenedores
 
-Esta guía recoge todos los pasos y comandos necesarios para preparar el entorno de trabajo de **Arquitecturas Orientadas a Servicios (AOS)** desplegando **Argo CD** sobre **Kubernetes** mediante **contenedores Docker** (evitando máquinas virtuales pesadas), junto con las variaciones para **KinD**, **K3s** y un clúster **Kubernetes (`k8s`)** estándar.
+Esta guía recoge todos los pasos y comandos necesarios para preparar el entorno de trabajo desplegando **Argo CD** sobre **Kubernetes** mediante **contenedores Docker** (evitando máquinas virtuales pesadas), junto con las variaciones para **KinD**, **K3s** y un clúster **Kubernetes (`k8s`)** estándar.
 
 ---
 
